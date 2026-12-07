@@ -1,0 +1,202 @@
+openapi: "3.1.0"
+info:
+  title: Vercel Runtime API
+  description: Route declarations for install, authorization callback, webhook, sync status and deployment requests.
+  version: "1.0.4"
+  contact: { name: Kilimanjaro, url: https://kilimanjaro.dev }
+
+servers:
+  - url: "{baseUrl}/@{projectSlug}/extensions/vercel/v1"
+    description: Vercel Runtime API (project-scoped, v2.5.68 URL grammar)
+    variables:
+      baseUrl:
+        default: "https://{orgSlug}.api.k9o.io"
+        description: Org-scoped API base per subdomain routing mode
+      projectSlug:
+        default: "my-project"
+        description: Project slug (kebab-case; `[a-z][a-z0-9-]{1,62}`)
+
+tags:
+  - { name: lifecycle }
+  - { name: webhook }
+  - { name: sync }
+  - { name: deployments }
+
+paths:
+
+  /install:
+    post:
+      operationId: install
+      x-k9o-method: "lifecycle.install"
+      summary: Install request
+      tags: [lifecycle]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /uninstall:
+    post:
+      operationId: uninstall
+      x-k9o-method: "lifecycle.uninstall"
+      summary: Uninstall request
+      tags: [lifecycle]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /oauth/complete:
+    post:
+      operationId: oauth_complete
+      x-k9o-method: "lifecycle.completeOauth"
+      summary: Authorization callback request
+      tags: [lifecycle]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /webhook:
+    post:
+      operationId: webhook_receive
+      x-k9o-method: "webhooks.receive"
+      summary: Webhook request
+      tags: [webhook]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /sync/status:
+    get:
+      operationId: sync_status
+      x-k9o-method: "sync.status"
+      summary: Sync status request
+      tags: [sync]
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /deployments:
+    get:
+      operationId: deployments_list
+      x-k9o-method: "deployments.list"
+      summary: List deployments request
+      tags: [deployments]
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /deployments/{deployment_id}:
+    get:
+      operationId: deployments_get
+      x-k9o-method: "deployments.get"
+      summary: Get deployment request
+      tags: [deployments]
+      parameters:
+        - { name: deployment_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+  /deployments/{deployment_id}/cancel:
+    post:
+      operationId: deployments_cancel
+      x-k9o-method: "deployments.cancel"
+      summary: Cancel deployment request
+      tags: [deployments]
+      parameters:
+        - { name: deployment_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        "200":
+          description: Success
+          content: { application/json: { schema: { type: object, additionalProperties: true } } }
+        "4XX":
+          description: Client error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+        "5XX":
+          description: Server error
+          content: { application/json: { schema: { $ref: "#/components/schemas/K9oErrorEnvelope" } } }
+
+components:
+  schemas:
+    K9oErrorEnvelope:
+      type: object
+      required: [ok, error, code]
+      properties:
+        ok: { type: boolean, enum: [false] }
+        error: { type: string }
+        code:
+          type: string
+          enum:
+            - K9O_VALIDATION_ERROR
+            - K9O_UNAUTHORIZED
+            - K9O_FORBIDDEN
+            - K9O_NOT_FOUND
+            - K9O_RATE_LIMITED
+            - K9O_BFF_INTERNAL_ERROR
+            - K9O_WEBHOOK_SIGNATURE_INVALID
+            - VERCEL_TOKEN_EXPIRED
+            - VERCEL_RATE_LIMITED
+            - VERCEL_DEPLOYMENT_NOT_FOUND
